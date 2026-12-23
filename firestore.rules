@@ -1,0 +1,313 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isValidOptionalUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https://.*') ||
+        val.matches('^http://.*') ||
+        val.matches('^/assets/.*') ||
+        val.matches('^/src/assets/.*')
+      );
+    }
+
+    function isValidBotConfig(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'botName',
+          'botAvatarUrl',
+          'embedHex',
+          'channelName',
+          'channelId',
+          'webhookUrl',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'thumbnailUrl',
+          'laceStyle',
+          'showTopBow',
+          'showFooterHeart',
+          'footerText',
+          'customHeartEmoji',
+          'autoLogOnSend',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'botName',
+          'botAvatarUrl',
+          'embedHex',
+          'channelName',
+          'channelId',
+          'webhookUrl',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'thumbnailUrl',
+          'laceStyle',
+          'showTopBow',
+          'showFooterHeart',
+          'footerText',
+          'customHeartEmoji',
+          'autoLogOnSend',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.botName is string && data.botName.size() >= 1 && data.botName.size() <= 64
+        && isValidOptionalUrl(data.botAvatarUrl, 512)
+        && data.embedHex is string && data.embedHex.size() == 7 && data.embedHex.matches('^#[fF]{6}$')
+        && data.channelName is string && data.channelName.size() <= 100
+        && data.channelId is string && data.channelId.size() <= 32 && data.channelId.matches('^[0-9]*$')
+        && data.webhookUrl is string && data.webhookUrl.size() <= 300
+        && (data.webhookUrl == '' || data.webhookUrl.matches('^https://(canary\\.|ptb\\.)?discord(app)?\\.com/api/webhooks/[0-9]+/[A-Za-z0-9_\\-]+$'))
+        && data.headerTemplate is string && data.headerTemplate.size() <= 1000
+        && data.mentionTemplate is string && data.mentionTemplate.size() <= 500
+        && data.orderLabel is string && data.orderLabel.size() <= 64
+        && data.reasonPrefix is string && data.reasonPrefix.size() <= 64
+        && isValidOptionalUrl(data.thumbnailUrl, 512)
+        && data.laceStyle is string && data.laceStyle in ['black-bow', 'white-bow', 'none']
+        && data.showTopBow is bool
+        && data.showFooterHeart is bool
+        && data.footerText is string && data.footerText.size() <= 120
+        && data.customHeartEmoji is string && data.customHeartEmoji.size() <= 120
+        && data.autoLogOnSend is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidImageUrls(urls) {
+      return urls is list
+        && urls.size() <= 4
+        && (
+          urls.size() == 0 ||
+          (urls[0] is string && isValidOptionalUrl(urls[0], 512))
+        );
+    }
+
+    function isValidVouchLog(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'orderNumber',
+          'recipientHandle',
+          'recipientId',
+          'orderItem',
+          'reason',
+          'rating',
+          'channelName',
+          'channelId',
+          'embedHex',
+          'laceStyle',
+          'imageUrls',
+          'status',
+          'discordMessageId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'orderNumber',
+          'recipientHandle',
+          'recipientId',
+          'orderItem',
+          'reason',
+          'rating',
+          'channelName',
+          'channelId',
+          'embedHex',
+          'laceStyle',
+          'imageUrls',
+          'status',
+          'discordMessageId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.orderNumber is string && data.orderNumber.size() <= 32
+        && data.recipientHandle is string && data.recipientHandle.size() >= 1 && data.recipientHandle.size() <= 100
+        && data.recipientId is string && data.recipientId.size() <= 32 && data.recipientId.matches('^[0-9]*$')
+        && data.orderItem is string && data.orderItem.size() >= 1 && data.orderItem.size() <= 120
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 600
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.channelName is string && data.channelName.size() <= 100
+        && data.channelId is string && data.channelId.size() <= 32 && data.channelId.matches('^[0-9]*$')
+        && data.embedHex is string && data.embedHex.size() == 7 && data.embedHex.matches('^#[fF]{6}$')
+        && data.laceStyle is string && data.laceStyle in ['black-bow', 'white-bow', 'none']
+        && isValidImageUrls(data.imageUrls)
+        && data.status is string && data.status in ['queued', 'logged', 'sent', 'failed']
+        && data.discordMessageId is string && data.discordMessageId.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmbedTemplate(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'laceStyle',
+          'customHeartEmoji',
+          'thumbnailUrl',
+          'showTopBow',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'laceStyle',
+          'customHeartEmoji',
+          'thumbnailUrl',
+          'showTopBow',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.headerTemplate is string && data.headerTemplate.size() <= 1000
+        && data.mentionTemplate is string && data.mentionTemplate.size() <= 500
+        && data.orderLabel is string && data.orderLabel.size() <= 64
+        && data.reasonPrefix is string && data.reasonPrefix.size() <= 64
+        && data.laceStyle is string && data.laceStyle in ['black-bow', 'white-bow', 'none']
+        && data.customHeartEmoji is string && data.customHeartEmoji.size() <= 120
+        && isValidOptionalUrl(data.thumbnailUrl, 512)
+        && data.showTopBow is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Per-user private bot & embed configuration (configId == uid)
+    match /configs/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && configId == request.auth.uid && (resource == null || isOwner(existing().ownerId));
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(configId)
+        && configId == request.auth.uid
+        && isValidBotConfig(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(configId)
+        && configId == request.auth.uid
+        && isValidBotConfig(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'botName',
+          'botAvatarUrl',
+          'embedHex',
+          'channelName',
+          'channelId',
+          'webhookUrl',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'thumbnailUrl',
+          'laceStyle',
+          'showTopBow',
+          'showFooterHeart',
+          'footerText',
+          'customHeartEmoji',
+          'autoLogOnSend',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(configId) && configId == request.auth.uid && existing().ownerId == request.auth.uid;
+    }
+
+    // Private vouch log entries
+    match /vouches/{vouchId} {
+      allow get: if isSignedIn() && isValidId(vouchId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(vouchId)
+        && isValidVouchLog(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(vouchId)
+        && isValidVouchLog(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'discordMessageId', 'channelName', 'channelId', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['orderNumber', 'recipientHandle', 'recipientId', 'orderItem', 'reason', 'rating', 'laceStyle', 'imageUrls', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(vouchId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Private reusable embed template presets
+    match /templates/{templateId} {
+      allow get: if isSignedIn() && isValidId(templateId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(templateId)
+        && isValidEmbedTemplate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(templateId)
+        && isValidEmbedTemplate(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'headerTemplate',
+          'mentionTemplate',
+          'orderLabel',
+          'reasonPrefix',
+          'laceStyle',
+          'customHeartEmoji',
+          'thumbnailUrl',
+          'showTopBow',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(templateId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

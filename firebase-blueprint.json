@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "User-owned Discord vouch bot configuration and cute #ffffff embed template settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "botName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "botAvatarUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "embedHex": {
+          "type": "string",
+          "pattern": "^#[fF]{6}$"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[0-9]*$"
+        },
+        "webhookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "headerTemplate": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "mentionTemplate": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "orderLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reasonPrefix": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "laceStyle": {
+          "type": "string",
+          "enum": ["black-bow", "white-bow", "none"]
+        },
+        "showTopBow": {
+          "type": "boolean"
+        },
+        "showFooterHeart": {
+          "type": "boolean"
+        },
+        "footerText": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customHeartEmoji": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "autoLogOnSend": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "botName",
+        "botAvatarUrl",
+        "embedHex",
+        "channelName",
+        "channelId",
+        "webhookUrl",
+        "headerTemplate",
+        "mentionTemplate",
+        "orderLabel",
+        "reasonPrefix",
+        "thumbnailUrl",
+        "laceStyle",
+        "showTopBow",
+        "showFooterHeart",
+        "footerText",
+        "customHeartEmoji",
+        "autoLogOnSend",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VouchLog": {
+      "title": "VouchLog",
+      "description": "A logged customer vouch review with proof image attachments and delivery status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "recipientHandle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "recipientId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[0-9]*$"
+        },
+        "orderItem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "channelName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[0-9]*$"
+        },
+        "embedHex": {
+          "type": "string",
+          "pattern": "^#[fF]{6}$"
+        },
+        "laceStyle": {
+          "type": "string",
+          "enum": ["black-bow", "white-bow", "none"]
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "Up to 4 proof image URLs (HTTPS or local asset path)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "logged", "sent", "failed"]
+        },
+        "discordMessageId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "orderNumber",
+        "recipientHandle",
+        "recipientId",
+        "orderItem",
+        "reason",
+        "rating",
+        "channelName",
+        "channelId",
+        "embedHex",
+        "laceStyle",
+        "imageUrls",
+        "status",
+        "discordMessageId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EmbedTemplate": {
+      "title": "EmbedTemplate",
+      "description": "A reusable saved cutesy embed preset created by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "headerTemplate": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "mentionTemplate": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "orderLabel": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reasonPrefix": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "laceStyle": {
+          "type": "string",
+          "enum": ["black-bow", "white-bow", "none"]
+        },
+        "customHeartEmoji": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "showTopBow": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "headerTemplate",
+        "mentionTemplate",
+        "orderLabel",
+        "reasonPrefix",
+        "laceStyle",
+        "customHeartEmoji",
+        "thumbnailUrl",
+        "showTopBow",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/configs/{configId}": {
+      "schema": { "$ref": "#/entities/BotConfig" },
+      "description": "Private bot configuration document per user (configId equals ownerId)."
+    },
+    "/vouches/{vouchId}": {
+      "schema": { "$ref": "#/entities/VouchLog" },
+      "description": "Private vouch logs owned by a single user."
+    },
+    "/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/EmbedTemplate" },
+      "description": "Private saved embed template presets owned by a single user."
+    }
+  }
+}

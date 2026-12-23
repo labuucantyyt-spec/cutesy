@@ -1,0 +1,6 @@
+{
+  "name": "lacevouch",
+  "description": "Coquette Discord vouch bot dashboard with pure #ffffff cute embeds, lace divider previews, image attachments, channel webhook delivery, persistent vouch logs, and live bot code generator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
